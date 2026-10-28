@@ -7,6 +7,7 @@ import 'providers/ai_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/warehouse_provider.dart';
 import 'screens/splash_screen.dart';
+import 'services/notification_service.dart';
 import 'services/supabase_service.dart';
 
 void main() async {
@@ -20,6 +21,9 @@ void main() async {
 
   // 3. Initialize Indonesian locale date formatting
   await initializeDateFormatting('id_ID', null);
+
+  // 4. Initialize Local Notifications
+  await NotificationService.initialize();
 
   runApp(const WarehouseApp());
 }

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../core/config/app_config.dart';
 import '../../core/constants/app_colors.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/warehouse_provider.dart';
+import '../../services/notification_service.dart';
 import '../../services/supabase_service.dart';
 import '../../widgets/status_badge.dart';
 import '../auth/login_screen.dart';
@@ -273,6 +275,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     onPressed: _showConfigDialog,
                     icon: const Icon(Icons.settings_outlined, size: 16),
                     label: const Text('Atur Kredensial Supabase', style: TextStyle(fontSize: 12)),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+
+            // Notification Card (Fitur 5)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Peringatan Stok Kritis (Notifikasi)',
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.successBg,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'AKTIF',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.successText,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Notifikasi lokal otomatis muncul saat stok barang mencapai atau di bawah batas minimum.',
+                    style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            await NotificationService.showStockAlertNotification(
+                              namaBarang: 'Baut Hex M8 (Contoh)',
+                              stokSekarang: 2,
+                              stokMinimum: 10,
+                              satuan: 'PCS',
+                              kodeBarang: 'TEST-001',
+                            );
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Notifikasi contoh berhasil dikirim! Cek panel notifikasi HP.'),
+                                  backgroundColor: AppColors.primary,
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.notifications_active_outlined, size: 16),
+                          label: const Text('Tes Notif', style: TextStyle(fontSize: 12)),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            final warehouse = context.read<WarehouseProvider>();
+                            final count = await warehouse.checkAllCriticalStockAlerts();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    count > 0
+                                        ? 'Terkirim $count notifikasi peringatan stok!'
+                                        : 'Semua barang dalam kondisi stok aman.',
+                                  ),
+                                  backgroundColor: count > 0 ? AppColors.warning : AppColors.success,
+                                ),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.rule_folder_outlined, size: 16),
+                          label: const Text('Scan Semua', style: TextStyle(fontSize: 12)),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

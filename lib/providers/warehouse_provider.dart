@@ -3,6 +3,7 @@ import '../models/barang_model.dart';
 import '../models/lokasi_model.dart';
 import '../models/transaksi_model.dart';
 import '../repositories/warehouse_repository.dart';
+import '../services/notification_service.dart';
 
 class WarehouseProvider extends ChangeNotifier {
   final WarehouseRepository _repository = WarehouseRepository();
@@ -222,6 +223,22 @@ class WarehouseProvider extends ChangeNotifier {
       }
 
       await loadAllData();
+
+      // Check if newly saved or updated item has critical/low stock
+      final savedItem =
+          _barangList.where((b) => b.kodeBarang == barang.kodeBarang).firstOrNull;
+      if (savedItem != null &&
+          savedItem.stokSekarang <= savedItem.stokMinimum) {
+        await NotificationService.showStockAlertNotification(
+          namaBarang: savedItem.namaBarang,
+          stokSekarang: savedItem.stokSekarang,
+          stokMinimum: savedItem.stokMinimum,
+          satuan: savedItem.satuan,
+          barangId: savedItem.id,
+          kodeBarang: savedItem.kodeBarang,
+        );
+      }
+
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -296,6 +313,24 @@ class WarehouseProvider extends ChangeNotifier {
     try {
       await _repository.createTransaksi(tx);
       await loadAllData();
+
+      // Check if outgoing transaction drops stock to or below minimum
+      if (tx.isKeluar) {
+        final targetBarang =
+            _barangList.where((b) => b.id == tx.barangId).firstOrNull;
+        if (targetBarang != null &&
+            targetBarang.stokSekarang <= targetBarang.stokMinimum) {
+          await NotificationService.showStockAlertNotification(
+            namaBarang: targetBarang.namaBarang,
+            stokSekarang: targetBarang.stokSekarang,
+            stokMinimum: targetBarang.stokMinimum,
+            satuan: targetBarang.satuan,
+            barangId: targetBarang.id,
+            kodeBarang: targetBarang.kodeBarang,
+          );
+        }
+      }
+
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -315,5 +350,12 @@ class WarehouseProvider extends ChangeNotifier {
 
   Future<List<TransaksiModel>> getTransaksiForBarang(String barangId) async {
     return _repository.getTransaksiForBarang(barangId);
+  }
+
+  /// Scans all inventory items and triggers notifications for those with critical stock.
+  Future<int> checkAllCriticalStockAlerts() async {
+    final criticalItems =
+        _barangList.where((b) => b.stokSekarang <= b.stokMinimum).toList();
+    return NotificationService.checkAndTriggerStockAlerts(criticalItems);
   }
 }
