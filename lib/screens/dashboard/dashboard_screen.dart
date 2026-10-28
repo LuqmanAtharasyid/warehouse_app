@@ -7,6 +7,7 @@ import '../../providers/warehouse_provider.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/status_badge.dart';
 import '../ai/ai_assistant_screen.dart';
+import '../laporan/laporan_screen.dart';
 import '../barang/barang_list_screen.dart';
 import '../lokasi/lokasi_list_screen.dart';
 import '../profile/profile_screen.dart';
@@ -54,6 +55,17 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          // Laporan Ekspor Icon
+          IconButton(
+            tooltip: 'Laporan & Ekspor',
+            icon: const Icon(Icons.print_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LaporanScreen()),
+              );
+            },
+          ),
           // AI Assistant Quick Icon
           IconButton(
             tooltip: 'AI Assistant',
@@ -257,7 +269,7 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // 3 Navigation shortcuts: Barang, Lokasi, AI Assistant
+              // 4 Navigation shortcuts: Barang, Lokasi, Laporan, AI Assistant
               Row(
                 children: [
                   Expanded(
@@ -285,6 +297,27 @@ class DashboardScreen extends StatelessWidget {
                       label: const Text('Lokasi'),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => const LaporanScreen()),
+                        );
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: const BorderSide(color: AppColors.primary, width: 1.2),
+                      ),
+                      icon: const Icon(Icons.description_outlined, size: 18),
+                      label: const Text('Laporan & Cetak'),
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: OutlinedButton.icon(
@@ -296,7 +329,7 @@ class DashboardScreen extends StatelessWidget {
                       },
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.primary,
-                        side: const BorderSide(color: AppColors.primary, width: 1.5),
+                        side: const BorderSide(color: AppColors.primary, width: 1.2),
                       ),
                       icon: const Icon(Icons.auto_awesome, size: 18),
                       label: const Text('AI Asisten'),

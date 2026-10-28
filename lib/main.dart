@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
 import 'core/config/app_config.dart';
 import 'core/constants/app_theme.dart';
@@ -16,6 +17,9 @@ void main() async {
 
   // 2. Initialize Supabase if configured
   await SupabaseService.initialize();
+
+  // 3. Initialize Indonesian locale date formatting
+  await initializeDateFormatting('id_ID', null);
 
   runApp(const WarehouseApp());
 }
