@@ -79,11 +79,11 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<bool> checkUserExists(String identifier) async {
+  Future<bool?> checkUserExists(String identifier) async {
     try {
       final client = SupabaseService.client;
       if (client == null || !SupabaseService.isInitialized) {
-        return false;
+        return true;
       }
       final res = await client.rpc(
         'check_user_exists',
@@ -92,7 +92,8 @@ class AuthProvider extends ChangeNotifier {
       return res == true;
     } catch (e) {
       debugPrint('[AuthProvider] checkUserExists error: $e');
-      return false;
+      _errorMessage = _formatAuthError(e);
+      return null;
     }
   }
 
@@ -287,8 +288,8 @@ class AuthProvider extends ChangeNotifier {
       final webClientId = AppConfig.googleWebClientId;
       GoogleSignInAccount? googleUser;
 
-      // 1. Coba native Google Play Services jika Web Client ID tersedia
-      if (webClientId.isNotEmpty && !webClientId.contains('your-google-web-client-id')) {
+      // 1. Coba native Google Play Services di mobile jika Web Client ID tersedia
+      if (!kIsWeb && webClientId.isNotEmpty && !webClientId.contains('your-google-web-client-id')) {
         try {
           final GoogleSignIn googleSignIn = GoogleSignIn(
             serverClientId: webClientId,
@@ -311,6 +312,15 @@ class AuthProvider extends ChangeNotifier {
 
         // Cek apakah akun terdaftar di sistem
         final isRegistered = await checkUserExists(email);
+
+        if (isRegistered == null) {
+          _isLoading = false;
+          notifyListeners();
+          return GoogleAuthResult(
+            status: GoogleAuthStatus.error,
+            errorMessage: _errorMessage ?? 'Gagal terhubung ke server Supabase.',
+          );
+        }
 
         if (!isRegistered) {
           // Belum terdaftar -> kirim status notRegistered ke UI agar langsung buka RegisterScreen
@@ -356,10 +366,13 @@ class AuthProvider extends ChangeNotifier {
         }
       }
 
-      // 3. Fallback: Buka Web OAuth Supabase
+      // 3. Fallback: Buka Web OAuth Supabase (di Web menggunakan origin+path saat ini, di Android menggunakan deep link)
+      final redirectUrl = kIsWeb
+          ? '${Uri.base.origin}${Uri.base.path}'
+          : 'id.warehouse.app://login-callback';
       final launched = await client.auth.signInWithOAuth(
         OAuthProvider.google,
-        redirectTo: 'id.warehouse.app://login-callback',
+        redirectTo: redirectUrl,
       );
 
       _isLoading = false;
@@ -518,14 +531,16 @@ class AuthProvider extends ChangeNotifier {
         debugPrint('[AuthProvider] Supabase sign out error: $e');
       }
     }
-    // Disconnect Google session agar pemilih akun muncul lagi saat login berikutnya
-    try {
-      final googleSignIn = GoogleSignIn();
-      if (await googleSignIn.isSignedIn()) {
-        await googleSignIn.signOut();
+    // Disconnect Google session agar pemilih akun muncul lagi saat login berikutnya (khusus mobile)
+    if (!kIsWeb) {
+      try {
+        final googleSignIn = GoogleSignIn();
+        if (await googleSignIn.isSignedIn()) {
+          await googleSignIn.signOut();
+        }
+      } catch (e) {
+        debugPrint('[AuthProvider] Google sign out error: $e');
       }
-    } catch (e) {
-      debugPrint('[AuthProvider] Google sign out error: $e');
     }
     _currentUser = null;
     notifyListeners();

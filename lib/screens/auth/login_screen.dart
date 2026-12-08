@@ -21,6 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
   bool _isGoogleSigningIn = false;
+  bool _hasNavigatedToDashboard = false;
 
   @override
   void dispose() {
@@ -38,6 +39,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
     // 1. Cek apakah akun terdaftar di sistem
     final exists = await authProvider.checkUserExists(identifier);
+    if (exists == null) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authProvider.errorMessage ??
+                'Tidak dapat terhubung ke server Supabase. Pastikan koneksi internet dan database aktif.',
+          ),
+          backgroundColor: AppColors.danger,
+        ),
+      );
+      return;
+    }
     if (!exists) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -76,12 +90,14 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (success) {
+      _hasNavigatedToDashboard = true;
       final warehouseProvider = Provider.of<WarehouseProvider>(context, listen: false);
       await warehouseProvider.loadAllData();
       if (!mounted) return;
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const DashboardScreen()),
+        (route) => false,
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -102,13 +118,15 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isGoogleSigningIn = false);
 
     if (result.status == GoogleAuthStatus.success) {
+      _hasNavigatedToDashboard = true;
       // Akun terdeteksi -> langsung masuk ke dashboard
       final warehouseProvider = Provider.of<WarehouseProvider>(context, listen: false);
       await warehouseProvider.loadAllData();
       if (!mounted) return;
-      Navigator.pushReplacement(
+      Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(builder: (_) => const DashboardScreen()),
+        (route) => false,
       );
     } else if (result.status == GoogleAuthStatus.notRegistered) {
       // Akun belum terdaftar -> otomatis alihkan ke register dengan email terisi
@@ -150,17 +168,20 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
 
-    // Jika user tiba-tiba terotentikasi via OAuth deep link callback
-    if (authProvider.isAuthenticated && mounted) {
+    // Jika user tiba-tiba terotentikasi via OAuth deep link / Web OAuth callback
+    final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? false;
+    if (authProvider.isAuthenticated && !_hasNavigatedToDashboard && isCurrentRoute) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          final warehouseProvider = Provider.of<WarehouseProvider>(context, listen: false);
-          warehouseProvider.loadAllData();
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const DashboardScreen()),
-          );
-        }
+        if (!mounted || _hasNavigatedToDashboard) return;
+        if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+        _hasNavigatedToDashboard = true;
+        final warehouseProvider = Provider.of<WarehouseProvider>(context, listen: false);
+        warehouseProvider.loadAllData();
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (_) => const DashboardScreen()),
+          (route) => false,
+        );
       });
     }
 
