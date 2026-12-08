@@ -51,3 +51,9 @@ app.*.map.json
 .env
 *.env
 !.env.example
+*.jks
+*.keystore
+**/key.properties
+
+# Local Flutter clone created by build.sh
+/flutter/

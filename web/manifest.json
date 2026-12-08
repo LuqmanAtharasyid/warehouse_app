@@ -1,11 +1,11 @@
 {
-    "name": "warehouse_app",
-    "short_name": "warehouse_app",
+    "name": "Aplikasi Gudang - Warehouse App",
+    "short_name": "Aplikasi Gudang",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1E3A8A",
+    "theme_color": "#1E3A8A",
+    "description": "Aplikasi Manajemen Gudang - Pencatatan stok masuk, keluar, lokasi barang, laporan PDF/CSV, dan AI Assistant.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

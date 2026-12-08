@@ -13,7 +13,7 @@ if [ ! -d "flutter" ]; then
   git clone https://github.com/flutter/flutter.git -b stable --depth 1
 fi
 
-export PATH="$PATH:`pwd`/flutter/bin"
+export PATH="$(pwd)/flutter/bin:$PATH"
 
 echo "==> Checking Flutter version..."
 flutter --version
