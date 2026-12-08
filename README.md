@@ -2,10 +2,10 @@
 
 Aplikasi manajemen gudang lintas platform (**Android** & **Flutter Web**) berbasis **Flutter** dan **Supabase** untuk pencatatan stok masuk/keluar, pengelolaan master barang dan lokasi penyimpanan, laporan ekspor PDF/CSV, peringatan stok kritis, serta **AI Warehouse Assistant** berbasis **Google Gemini** melalui **Supabase Edge Function**.
 
-> **Link Pengumpulan (Silakan perbarui setelah deploy):**
-> - **Demo Web (Vercel):** `https://<your-vercel-project>.vercel.app`
-> - **Download APK Release (GitHub Releases):** `https://github.com/LuqmanAtharasyid/warehouse_app/releases/latest`
-> - **Repository GitHub:** `https://github.com/LuqmanAtharasyid/warehouse_app`
+> **Link Pengumpulan:**
+> - **Demo Web (Vercel):** [https://warehouseapp-topaz.vercel.app](https://warehouseapp-topaz.vercel.app)
+> - **Download APK Release (GitHub Releases):** [Warehouse App v1.0.0 (`app-release.apk`)](https://github.com/LuqmanAtharasyid/warehouse_app/releases/tag/v1.0.0)
+> - **Repository GitHub:** [https://github.com/LuqmanAtharasyid/warehouse_app](https://github.com/LuqmanAtharasyid/warehouse_app)
 
 ---
 
