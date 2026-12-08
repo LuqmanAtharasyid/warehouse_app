@@ -32,12 +32,19 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   StreamSubscription<AuthState>? _authStateSubscription;
+  Future<void>? _initFuture;
 
   ProfileModel? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
   bool get isAdmin => _currentUser?.isAdmin ?? false;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  Future<void> waitForInitialization() => _initFuture ?? Future.value();
+
+  void clearError() {
+    _errorMessage = null;
+  }
 
   AuthProvider() {
     _initAuth();
@@ -52,25 +59,46 @@ class AuthProvider extends ChangeNotifier {
   void _initAuth() {
     final client = SupabaseService.client;
     if (client != null && SupabaseService.isInitialized) {
-      // 1. Check existing persistent session
+      // 1. Check existing persistent session (or Web OAuth callback session)
       final session = client.auth.currentSession;
       if (session != null) {
-        _fetchUserProfile(session.user.id);
+        _initFuture = _fetchUserProfile(session.user.id);
       } else {
         _currentUser = null;
+        if (kIsWeb) {
+          final uri = Uri.base;
+          final fragParams = uri.fragment.isNotEmpty
+              ? Uri.splitQueryString(uri.fragment)
+              : const <String, String>{};
+          final oauthError = uri.queryParameters['error_description'] ??
+              fragParams['error_description'] ??
+              uri.queryParameters['error'] ??
+              fragParams['error'];
+          if (oauthError != null && oauthError.isNotEmpty) {
+            _errorMessage = 'Login Google gagal: $oauthError';
+          }
+        }
         notifyListeners();
       }
 
       // 2. Listen to real-time auth changes (sign in, sign out, token refresh)
-      _authStateSubscription = client.auth.onAuthStateChange.listen((data) {
-        final session = data.session;
-        if (session != null) {
-          _fetchUserProfile(session.user.id);
-        } else {
-          _currentUser = null;
+      _authStateSubscription = client.auth.onAuthStateChange.listen(
+        (data) {
+          final session = data.session;
+          if (session != null) {
+            _initFuture = _fetchUserProfile(session.user.id);
+          } else if (data.event == AuthChangeEvent.signedOut ||
+              client.auth.currentSession == null) {
+            _currentUser = null;
+            notifyListeners();
+          }
+        },
+        onError: (error) {
+          debugPrint('[AuthProvider] Auth state error: $error');
+          _errorMessage = _formatAuthError(error);
           notifyListeners();
-        }
-      });
+        },
+      );
       return;
     }
 

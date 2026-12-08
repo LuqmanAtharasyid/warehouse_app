@@ -20,6 +20,9 @@ class SupabaseService {
       await Supabase.initialize(
         url: AppConfig.supabaseUrl,
         publishableKey: AppConfig.supabaseAnonKey,
+        authOptions: FlutterAuthClientOptions(
+          authFlowType: kIsWeb ? AuthFlowType.implicit : AuthFlowType.pkce,
+        ),
       );
       _client = Supabase.instance.client;
       _initialized = true;
@@ -38,6 +41,9 @@ class SupabaseService {
       await Supabase.initialize(
         url: url,
         publishableKey: publishableKey,
+        authOptions: FlutterAuthClientOptions(
+          authFlowType: kIsWeb ? AuthFlowType.implicit : AuthFlowType.pkce,
+        ),
       );
       _client = Supabase.instance.client;
       _initialized = true;

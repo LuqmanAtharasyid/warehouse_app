@@ -20,10 +20,13 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _navigateNext() async {
-    await Future.delayed(const Duration(seconds: 1));
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    await Future.wait([
+      Future.delayed(const Duration(seconds: 1)),
+      authProvider.waitForInitialization(),
+    ]);
     if (!mounted) return;
 
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
     if (authProvider.isAuthenticated) {
       Navigator.pushReplacement(
         context,
