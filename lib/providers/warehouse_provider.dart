@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
 import '../models/barang_model.dart';
+import '../models/kmeans_cluster_result.dart';
 import '../models/lokasi_model.dart';
 import '../models/transaksi_model.dart';
 import '../repositories/warehouse_repository.dart';
+import '../services/kmeans_clustering_service.dart';
 import '../services/notification_service.dart';
 
 class WarehouseProvider extends ChangeNotifier {
@@ -14,6 +16,7 @@ class WarehouseProvider extends ChangeNotifier {
   List<BarangModel> _barangList = [];
   List<LokasiModel> _lokasiList = [];
   List<TransaksiModel> _transaksiList = [];
+  KMeansAnalysisResult? _kmeansAnalysis;
 
   // Filter & Search states
   String _searchBarang = '';
@@ -37,6 +40,12 @@ class WarehouseProvider extends ChangeNotifier {
   List<BarangModel> get allBarang => _barangList;
   List<LokasiModel> get allLokasi => _lokasiList;
   List<TransaksiModel> get allTransaksi => _transaksiList;
+  KMeansAnalysisResult get kmeansAnalysis =>
+      _kmeansAnalysis ??
+      KMeansClusteringService.analyzeInventory(
+        barangList: _barangList,
+        transaksiList: _transaksiList,
+      );
 
   String get searchBarang => _searchBarang;
   String get kategoriFilter => _kategoriFilter;
@@ -192,6 +201,10 @@ class WarehouseProvider extends ChangeNotifier {
       _barangList = barang;
       _lokasiList = lokasi;
       _transaksiList = transaksi;
+      _kmeansAnalysis = KMeansClusteringService.analyzeInventory(
+        barangList: _barangList,
+        transaksiList: _transaksiList,
+      );
     } catch (e) {
       _errorMessage = 'Gagal memuat data gudang: $e';
     } finally {

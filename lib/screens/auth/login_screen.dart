@@ -244,7 +244,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Masuk ke sistem manajemen gudang',
+                    'Masuk ke StokOi — Manajemen Gudang',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,

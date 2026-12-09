@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/barang_model.dart';
+import '../../models/kmeans_cluster_result.dart';
 import '../../models/lokasi_model.dart';
 import '../../models/transaksi_model.dart';
 import '../../providers/auth_provider.dart';
@@ -10,6 +11,7 @@ import '../../providers/warehouse_provider.dart';
 import '../../widgets/loading_widget.dart';
 import '../../widgets/status_badge.dart';
 import '../riwayat/transaksi_detail_screen.dart';
+import '../transaksi/stock_opname_screen.dart';
 import '../transaksi/transaksi_form_screen.dart';
 import 'barang_form_screen.dart';
 
@@ -107,6 +109,9 @@ class _BarangDetailScreenState extends State<BarangDetailScreen> {
         satuan: '-',
       ),
     );
+    final clusterItem = warehouse.kmeansAnalysis.items
+        .where((item) => item.barang.id == barang.id)
+        .firstOrNull;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -180,6 +185,23 @@ class _BarangDetailScreenState extends State<BarangDetailScreen> {
                               ),
                             ],
                           ),
+                          if (clusterItem != null) ...[
+                            const SizedBox(height: 8),
+                            StatusBadge(
+                              label: 'ML: ${clusterItem.cluster.label}',
+                              backgroundColor: clusterItem.cluster == StockMovementCluster.fastMoving
+                                  ? AppColors.dangerBg
+                                  : clusterItem.cluster == StockMovementCluster.moderateMoving
+                                      ? AppColors.accentBg
+                                      : AppColors.surfaceVariant,
+                              textColor: clusterItem.cluster == StockMovementCluster.fastMoving
+                                  ? AppColors.dangerText
+                                  : clusterItem.cluster == StockMovementCluster.moderateMoving
+                                      ? AppColors.primary
+                                      : AppColors.textSecondary,
+                              icon: Icons.hub_outlined,
+                            ),
+                          ],
                           const SizedBox(height: 14),
                           Text(
                             barang.namaBarang,
@@ -289,6 +311,27 @@ class _BarangDetailScreenState extends State<BarangDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 24),
+                    if (auth.isAdmin) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => StockOpnameScreen(
+                                  barangIdDefault: barang.id,
+                                ),
+                              ),
+                            );
+                            _loadDetails();
+                          },
+                          icon: const Icon(Icons.fact_check_outlined, size: 18),
+                          label: const Text('Stock Opname / Penyesuaian Fisik (Admin)'),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
 
                     // Lokasi Penyimpanan Section
                     const Text(
@@ -378,6 +421,27 @@ class _BarangDetailScreenState extends State<BarangDetailScreen> {
                         },
                       ),
                     const SizedBox(height: 24),
+                    if (auth.isAdmin) ...[
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => StockOpnameScreen(
+                                  barangIdDefault: barang.id,
+                                ),
+                              ),
+                            );
+                            _loadDetails();
+                          },
+                          icon: const Icon(Icons.fact_check_outlined, size: 18),
+                          label: const Text('Stock Opname / Penyesuaian Fisik (Admin)'),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ],
 
                     // Riwayat Transaksi Section
                     const Text(

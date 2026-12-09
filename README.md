@@ -1,6 +1,6 @@
-# Aplikasi Gudang (`warehouse_app`)
+# StokOi — Aplikasi Manajemen Gudang (`warehouse_app`)
 
-Aplikasi manajemen gudang lintas platform (**Android** & **Flutter Web**) berbasis **Flutter** dan **Supabase** untuk pencatatan stok masuk/keluar, pengelolaan master barang dan lokasi penyimpanan, laporan ekspor PDF/CSV, peringatan stok kritis, serta **AI Warehouse Assistant** berbasis **Google Gemini** melalui **Supabase Edge Function**.
+Aplikasi manajemen gudang lintas platform (**Android** & **Flutter Web**) berbasis **Flutter** dan **Supabase** untuk pencatatan stok masuk/keluar, pengelolaan master barang dan lokasi penyimpanan, Stock Opname (audit khusus Admin), laporan ekspor PDF/CSV, peringatan stok kritis, **Analitik Machine Learning (K-Means Clustering)**, serta **AI Warehouse Assistant** berbasis **Google Gemini** melalui **Supabase Edge Function**.
 
 > **Link Pengumpulan:**
 > - **Demo Web (Vercel):** [https://warehouseapp-topaz.vercel.app](https://warehouseapp-topaz.vercel.app)
@@ -35,8 +35,14 @@ Aplikasi manajemen gudang lintas platform (**Android** & **Flutter Web**) berbas
 8. **Notifikasi Peringatan Stok Kritis**
    - Peringatan lokal otomatis (Android via `flutter_local_notifications`) untuk barang yang mencapai batas `stok_minimum` atau habis (`0`).
 9. **AI Warehouse Assistant (Read-Only)**
-   - Asisten tanya jawab kondisi gudang (stok menipis, lokasi barang, ringkasan mutasi harian, barang paling sering keluar).
+   - Asisten tanya jawab kondisi gudang (stok menipis, lokasi barang, ringkasan mutasi harian, barang paling sering keluar, dan ringkasan klaster pergerakan).
    - Dijalankan melalui Supabase Edge Function (`warehouse-ai`) sehingga `GEMINI_API_KEY` tetap aman di sisi server, dilengkapi fallback analitik lokal read-only saat offline/demo.
+10. **Analitik Machine Learning: K-Means Clustering**
+    - Mengelompokkan seluruh barang menjadi 3 klaster pergerakan (**Fast Moving**, **Moderate Moving**, **Slow Moving**) berdasarkan **Frekuensi Keluar**, **Volume Keluar**, dan **Turnover Ratio** (normalisasi Min-Max, Euclidean distance, metrik SSE/Inertia & Silhouette Score, serta fallback aturan sederhana bila data historis belum mencukupi).
+    - Dilengkapi visualisasi *scatter plot*, filter klaster, dan rekomendasi restock otomatis per barang.
+11. **Stock Opname (Khusus Admin) & Penguatan Hak Akses (RBAC/RLS)**
+    - Fitur audit penyesuaian stok fisik oleh `ADMIN` dengan pencatatan selisih dan alasan wajib dalam log audit `stok_transaksi`.
+    - Migrasi RLS (`008_harden_admin_rbac.sql`) memastikan hanya `ADMIN` yang dapat mengelola master barang/lokasi serta mencatat Stock Opname, sementara `PETUGAS` fokus pada pencatatan mutasi masuk/keluar.
 
 ---
 

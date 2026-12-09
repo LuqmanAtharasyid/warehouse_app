@@ -1,11 +1,11 @@
 {
-    "name": "Aplikasi Gudang - Warehouse App",
-    "short_name": "Aplikasi Gudang",
+    "name": "StokOi - Smart Warehouse Management",
+    "short_name": "StokOi",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#1E3A8A",
     "theme_color": "#1E3A8A",
-    "description": "Aplikasi Manajemen Gudang - Pencatatan stok masuk, keluar, lokasi barang, laporan PDF/CSV, dan AI Assistant.",
+    "description": "StokOi - Aplikasi Manajemen Gudang lintas platform dengan K-Means Clustering, Stock Opname, Laporan PDF/CSV, dan AI Assistant.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

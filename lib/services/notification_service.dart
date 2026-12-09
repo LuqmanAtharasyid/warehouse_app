@@ -23,6 +23,15 @@ class NotificationService {
   /// Custom notification tap handler callback (e.g. navigation to item detail)
   static void Function(String? payload)? onNotificationTapped;
 
+  /// Payload captured when the app was cold-started by tapping a notification.
+  static String? pendingLaunchPayload;
+
+  static String? consumePendingLaunchPayload() {
+    final payload = pendingLaunchPayload;
+    pendingLaunchPayload = null;
+    return payload;
+  }
+
   /// Initialize the notification plugin with platform configurations.
   static Future<void> initialize() async {
     await instance._init();
@@ -61,9 +70,22 @@ class NotificationService {
           debugPrint(
             '[NotificationService] Notification tapped payload: ${response.payload}',
           );
-          onNotificationTapped?.call(response.payload);
+          if (onNotificationTapped != null) {
+            onNotificationTapped!(response.payload);
+          } else if (response.payload != null && response.payload!.isNotEmpty) {
+            pendingLaunchPayload = response.payload;
+          }
         },
       );
+
+      final launchDetails =
+          await _notificationsPlugin.getNotificationAppLaunchDetails();
+      if (launchDetails?.didNotificationLaunchApp == true) {
+        final launchPayload = launchDetails?.notificationResponse?.payload;
+        if (launchPayload != null && launchPayload.isNotEmpty) {
+          pendingLaunchPayload = launchPayload;
+        }
+      }
 
       // Create Android Notification Channel & Request runtime permissions (Android 13+)
       if (!kIsWeb && Platform.isAndroid) {
@@ -75,8 +97,9 @@ class NotificationService {
             channelId,
             channelName,
             description: channelDescription,
-            importance: Importance.high,
+            importance: Importance.max,
             enableVibration: true,
+            enableLights: true,
             playSound: true,
           );
           await androidPlugin.createNotificationChannel(channel);
@@ -140,8 +163,11 @@ class NotificationService {
           channelId,
           channelName,
           channelDescription: channelDescription,
-          importance: Importance.high,
-          priority: Priority.high,
+          importance: Importance.max,
+          priority: Priority.max,
+          visibility: NotificationVisibility.public,
+          onlyAlertOnce: false,
+          enableLights: true,
           ticker: 'Peringatan Stok Gudang',
           styleInformation: BigTextStyleInformation(body),
           icon: '@mipmap/ic_launcher',

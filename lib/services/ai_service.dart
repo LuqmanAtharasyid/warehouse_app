@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import '../models/barang_model.dart';
+import '../models/kmeans_cluster_result.dart';
 import '../models/transaksi_model.dart';
+import 'kmeans_clustering_service.dart';
 import 'supabase_service.dart';
 
 class AIService {
@@ -130,6 +132,41 @@ class AIService {
       for (var i = 0; i < top.length; i++) {
         final b = top[i];
         buffer.writeln('${i + 1}. ${b.namaBarang} - Total Keluar: ${b.totalKeluar} ${b.satuan} (Sisa: ${b.stokSekarang})');
+      }
+      return buffer.toString();
+    }
+
+    // Question: K-Means cluster / Fast Moving / Slow Moving
+    if (p.contains('klaster') ||
+        p.contains('cluster') ||
+        p.contains('kmeans') ||
+        p.contains('k-means') ||
+        p.contains('fast moving') ||
+        p.contains('slow moving') ||
+        p.contains('lambat')) {
+      final analysis = KMeansClusteringService.analyzeInventory(
+        barangList: items,
+        transaksiList: transactions,
+      );
+      if (analysis.items.isEmpty) {
+        return 'Belum ada data barang untuk dianalisis dengan K-Means Clustering.';
+      }
+      final buffer = StringBuffer(
+        'Hasil Segmentasi K-Means Clustering (${analysis.k} Klaster):\n\n',
+      );
+      for (final summary in analysis.summaries) {
+        buffer.writeln(
+          '• ${summary.cluster.label}: ${summary.itemCount} barang (rata-rata keluar ${summary.avgVolumeKeluar.toStringAsFixed(1)} unit)',
+        );
+      }
+      final fastItems = analysis.itemsByCluster(StockMovementCluster.fastMoving);
+      if (fastItems.isNotEmpty) {
+        buffer.writeln('\nPrioritas Fast Moving:');
+        for (final item in fastItems.take(3)) {
+          buffer.writeln(
+            '- ${item.barang.namaBarang} (${item.totalVolumeKeluar} unit keluar, sisa ${item.barang.stokSekarang})',
+          );
+        }
       }
       return buffer.toString();
     }

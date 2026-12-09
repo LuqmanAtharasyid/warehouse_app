@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/config/app_config.dart';
@@ -390,9 +391,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 16),
 
             // App Version Info
-            const Text(
-              'Warehouse App v1.0.0 (Build 1) • Android Mobile',
-              style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+            Text(
+              'StokOi v1.0.0 (Build 1) • ${kIsWeb ? "Web Manajerial" : "Android Mobile"}',
+              style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
             ),
           ],
         ),

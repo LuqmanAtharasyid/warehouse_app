@@ -6,9 +6,12 @@ import 'core/constants/app_theme.dart';
 import 'providers/ai_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/warehouse_provider.dart';
+import 'screens/barang/barang_detail_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/notification_service.dart';
 import 'services/supabase_service.dart';
+
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,8 +25,21 @@ void main() async {
   // 3. Initialize Indonesian locale date formatting
   await initializeDateFormatting('id_ID', null);
 
-  // 4. Initialize Local Notifications
+  // 4. Initialize Local Notifications & wire tap navigation
   await NotificationService.initialize();
+  NotificationService.onNotificationTapped = (payload) {
+    if (payload == null || payload.isEmpty) return;
+    final navigator = rootNavigatorKey.currentState;
+    if (navigator == null) {
+      NotificationService.pendingLaunchPayload = payload;
+      return;
+    }
+    navigator.push(
+      MaterialPageRoute(
+        builder: (_) => BarangDetailScreen(barangId: payload),
+      ),
+    );
+  };
 
   runApp(const WarehouseApp());
 }
@@ -40,7 +56,8 @@ class WarehouseApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AIProvider()),
       ],
       child: MaterialApp(
-        title: 'Aplikasi Gudang',
+        navigatorKey: rootNavigatorKey,
+        title: 'StokOi',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.lightTheme,
         home: const SplashScreen(),
