@@ -4,7 +4,8 @@ Aplikasi manajemen gudang lintas platform (**Android** & **Flutter Web**) berbas
 
 > **Link Pengumpulan:**
 > - **Demo Web (Vercel):** [https://warehouseapp-topaz.vercel.app](https://warehouseapp-topaz.vercel.app)
-> - **Download APK Release (GitHub Releases):** [Warehouse App v1.0.0 (`app-release.apk`)](https://github.com/LuqmanAtharasyid/warehouse_app/releases/tag/v1.0.0)
+> - **Download APK Release (GitHub Releases):** [StokOi v1.1.0 (`app-release.apk`)](https://github.com/LuqmanAtharasyid/warehouse_app/releases/tag/v1.1.0)
+> - **Link Download Langsung APK:** [app-release.apk (v1.1.0)](https://github.com/LuqmanAtharasyid/warehouse_app/releases/download/v1.1.0/app-release.apk)
 > - **Repository GitHub:** [https://github.com/LuqmanAtharasyid/warehouse_app](https://github.com/LuqmanAtharasyid/warehouse_app)
 
 ---
